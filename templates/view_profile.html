@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - MediCare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+  <style>
+    /* Light bluish-cyan accent for section headers */
+    .profile-section h3 {
+      border-bottom: 3px solid var(--primary-teal);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      font-size: 20px;
+      color: var(--gray-900);
+    }
+
+    .profile-container {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--spacing-xl);
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--gray-50);
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--spacing-md);
+      border: 1px solid var(--gray-200);
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 60%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      width: 35%;
+      color: var(--primary-teal);
+      font-weight: 600;
+      text-align: left;
+      padding: var(--spacing-md);
+    }
+
+    td {
+      color: var(--gray-800);
+      padding: var(--spacing-md);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare</h1>
+            <p>Hospital System</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('home') }}" class="nav-item">
+          <span class="nav-icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('create_appointment') }}" class="nav-item">
+          <span class="nav-icon">➕</span>
+          <span>Book Appointment</span>
+        </a>
+        <a href="{{ url_for('view_appointments') }}" class="nav-item">
+          <span class="nav-icon">📋</span>
+          <span>Appointment History</span>
+        </a>
+        <a href="{{ url_for('view_bills') }}" class="nav-item">
+          <span class="nav-icon">💳</span>
+          <span>Bills</span>
+        </a>
+        <a href="{{ url_for('view_medical_records') }}" class="nav-item">
+          <span class="nav-icon">📄</span>
+          <span>Medical Records</span>
+        </a>
+        <a href="{{ url_for('view_profile') }}" class="nav-item active">
+          <span class="nav-icon">👤</span>
+          <span>Profile</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ username[0].upper() }}</div>
+          <div class="user-info">
+            <h3>{{ username }}</h3>
+            <p>Patient</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header>
+        <div>
+          <h2>Profile — {{ username }}</h2>
+          <p>Manage your personal information and emergency contacts</p>
+        </div>
+      </header>
+
+      <div class="profile-container">
+        <!-- Personal Information -->
+        <div class="profile-section">
+          <h3>Personal Information</h3>
+          <table>
+            <tr><th>Patient ID:</th><td>{{ profile.patient_id }}</td></tr>
+            <tr><th>Name:</th><td>{{ profile.first_name }} {{ profile.last_name }}</td></tr>
+            <tr><th>Gender:</th><td>{{ profile.gender }}</td></tr>
+            <tr><th>Date of Birth:</th><td>{{ profile.dob }}</td></tr>
+            <tr><th>Blood Group:</th><td>{{ profile.blood_group }}</td></tr>
+          </table>
+        </div>
+
+        <!-- Phone Numbers -->
+        <div class="profile-section">
+          <h3>Phone Numbers</h3>
+          {% for phone in phones %}
+          <div class="list-item">
+            <span>{{ phone }}</span>
+            <form method="post" onsubmit="return confirmDelete('phone number {{ phone }}');">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="type" value="phone">
+              <input type="hidden" name="value" value="{{ phone }}">
+              <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+          <form method="post" class="flex gap-md items-center">
+            <input type="hidden" name="action" value="add_phone">
+            <input type="text" name="phone_number" placeholder="Enter new phone number" required>
+            <button type="submit" class="btn btn-primary">Add Phone</button>
+          </form>
+        </div>
+
+        <!-- Emails -->
+        <div class="profile-section">
+          <h3>Email Addresses</h3>
+          {% for email in emails %}
+          <div class="list-item">
+            <span>{{ email }}</span>
+            <form method="post" onsubmit="return confirmDelete('email {{ email }}');">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="type" value="email">
+              <input type="hidden" name="value" value="{{ email }}">
+              <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+          <form method="post" class="flex gap-md items-center">
+            <input type="hidden" name="action" value="add_email">
+            <input type="email" name="email_address" placeholder="Enter new email address" required>
+            <button type="submit" class="btn btn-primary">Add Email</button>
+          </form>
+        </div>
+
+        <!-- Emergency Contacts -->
+        <div class="profile-section">
+          <h3>Emergency Contacts</h3>
+          {% for contact in emergency_contacts %}
+          <div class="list-item">
+            <span><strong>{{ contact.contact_name }}</strong> — {{ contact.relationship }} — {{ contact.phone_number }}</span>
+            <form method="post" onsubmit="return confirmDelete('emergency contact {{ contact.contact_name }}');">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="type" value="emergency">
+              <input type="hidden" name="value" value="{{ contact.contact_name }}">
+              <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+          <form method="post" class="flex gap-md items-center">
+            <input type="hidden" name="action" value="add_emergency">
+            <input type="text" name="contact_name" placeholder="Contact Name" required>
+            <input type="text" name="relationship" placeholder="Relationship">
+            <input type="text" name="contact_phone" placeholder="Phone Number" required>
+            <button type="submit" class="btn btn-primary">Add Contact</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function confirmDelete(itemName) {
+      return confirm(`Are you sure you want to delete ${itemName}? This action cannot be undone.`);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Departments - MediCare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+  <style>
+    .department-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--spacing-xl);
+      margin-bottom: var(--spacing-xl);
+      transition: box-shadow var(--transition-base);
+    }
+    .department-card:hover { box-shadow: var(--shadow-md); }
+
+    .department-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid var(--gray-100);
+      margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-sm);
+    }
+    .department-header h3 {
+      color: var(--primary-teal); font-size: 20px; font-weight: 700;
+    }
+
+    .staff-section h4 { font-size: 16px; color: var(--gray-800); margin-bottom: var(--spacing-md); }
+    .staff-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--spacing-md); margin-bottom: var(--spacing-lg);
+    }
+
+    .staff-card {
+      background: var(--gray-50); border-radius: var(--radius-md);
+      padding: var(--spacing-md); border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+    }
+    .staff-card strong { font-size: 15px; color: var(--gray-900); }
+    .staff-card small { color: var(--gray-600); display: block; font-size: 13px; }
+
+    .form-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md); padding: 30px; margin: 40px auto;
+      max-width: 850px;
+    }
+    .form-card h3 {
+      color: var(--primary-teal); margin-bottom: 20px;
+      font-size: 22px; font-weight: 700; text-align: center;
+    }
+    .form-card form {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      justify-content: center; align-items: center;
+    }
+    .form-card input, .form-card select {
+      padding: 10px 12px; border: 2px solid var(--gray-300);
+      border-radius: var(--radius-md); font-size: 15px; min-width: 160px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-card input:focus, .form-card select:focus {
+      border-color: var(--primary-teal);
+      box-shadow: 0 0 0 3px rgba(23,162,184,0.1); outline: none;
+    }
+    .form-card button {
+      background-color: var(--success-green); color: white;
+      border: none; padding: 10px 20px; border-radius: var(--radius-md);
+      font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+    }
+    .form-card button:hover { background-color: #009874; transform: translateY(-1px); }
+
+    @media (max-width: 900px) {
+      .form-card form { flex-direction: column; }
+      .form-card input, .form-card select, .form-card button { width: 100%; }
+    }
+
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl); }
+    .page-header h2 { font-size: 26px; font-weight: 700; color: var(--gray-900); }
+    .info { font-size: 14px; color: var(--gray-600); }
+    .muted { color: var(--gray-600); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('admin_dashboard') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare Admin</h1>
+            <p>Management Portal</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+          <span class="nav-icon">🏠</span><span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('manage_departments') }}" class="nav-item active">
+          <span class="nav-icon">🏢</span><span>Departments</span>
+        </a>
+        <a href="{{ url_for('manage_patients') }}" class="nav-item">
+          <span class="nav-icon">👥</span><span>Patients</span>
+        </a>
+        <a href="{{ url_for('manage_bills') }}" class="nav-item">
+          <span class="nav-icon">💳</span><span>Bills</span>
+        </a>
+        <a href="{{ url_for('manage_rooms') }}" class="nav-item">
+          <span class="nav-icon">🛏️</span><span>Rooms</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span><span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ username[0].upper() }}</div>
+          <div class="user-info">
+            <h3>{{ username }}</h3>
+            <p>Admin</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h2>Manage Departments</h2>
+          <p>View, organize, and add new departments efficiently</p>
+        </div>
+      </header>
+
+      {% for dept in dept_data %}
+      <div class="department-card">
+        <div class="department-header">
+          <h3>{{ dept.name }}</h3>
+          <div class="info">📍 {{ dept.location or 'Unknown' }} | ☎️ {{ dept.phone_number or 'N/A' }}</div>
+        </div>
+        {% if dept.doctors or dept.nurses or dept.staff %}
+        <div class="staff-section">
+          {% if dept.doctors %}
+          <h4>Doctors</h4>
+          <div class="staff-list">
+            {% for d in dept.doctors %}
+            <div class="staff-card">
+              <strong>{{ d.name }}</strong>
+              <small>{{ d.specialty or 'General' }}</small>
+              <small>{{ d.email }}</small>
+              <small>{{ d.phone_number }}</small>
+              <small>Salary: ₹{{ d.salary or 'N/A' }}</small>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% if dept.nurses %}
+          <h4>Nurses</h4>
+          <div class="staff-list">
+            {% for n in dept.nurses %}
+            <div class="staff-card">
+              <strong>{{ n.name }}</strong>
+              <small>{{ n.email }}</small>
+              <small>{{ n.phone_number }}</small>
+              <small>Salary: ₹{{ n.salary or 'N/A' }}</small>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% if dept.staff %}
+          <h4>Support Staff</h4>
+          <div class="staff-list">
+            {% for s in dept.staff %}
+            <div class="staff-card">
+              <strong>{{ s.name }}</strong>
+              <small>{{ s.position or '—' }}</small>
+              <small>{{ s.email }}</small>
+              <small>{{ s.phone_number }}</small>
+              <small>Salary: ₹{{ s.salary or 'N/A' }}</small>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="no-data">No staff assigned to this department.</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <!-- Add Department -->
+      <div class="card form-card">
+        <div class="card-header">
+          <h3>🏢 Add New Department</h3>
+        </div>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('add_department') }}" onsubmit="return confirm('Add this department?');" class="form-inline">
+            <input type="text" name="department_name" placeholder="Department Name" required>
+            <input type="text" name="location" placeholder="Location">
+            <input type="tel" name="phone_number" placeholder="Contact Number">
+            <button type="submit" class="btn btn-success">+ Add Department</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Add Staff -->
+      <div class="card form-card">
+        <div class="card-header">
+          <h3>👥 Add New Staff Member</h3>
+        </div>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('add_staff') }}" onsubmit="return confirm('Add this new staff member?');" class="form-inline">
+            <select name="department_id" required>
+              <option value="">Select Department</option>
+              {% for dep in dept_data %}
+                <option value="{{ dep.id }}">{{ dep.name }}</option>
+              {% endfor %}
+            </select>
+            <select name="staff_type" onchange="toggleFields(this)">
+              <option value="doctor">Doctor</option>
+              <option value="nurse">Nurse</option>
+              <option value="staff">Staff</option>
+            </select>
+            <input type="text" name="first_name" placeholder="First Name" required>
+            <input type="text" name="last_name" placeholder="Last Name">
+            <input type="email" name="email" placeholder="Email">
+            <input type="tel" name="phone" placeholder="Phone">
+            <input type="text" name="specialty" placeholder="Specialty (Doctors)">
+            <input type="text" name="position" placeholder="Position (Staff)">
+            <button type="submit" class="btn btn-primary">+ Add Staff</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Move Staff -->
+      <div class="card form-card">
+        <div class="card-header">
+          <h3>🔀 Move Staff Between Departments</h3>
+        </div>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('move_staff') }}" onsubmit="return confirm('Move selected staff to the new department?');" class="form-inline">
+            <select id="move_staff_type" name="staff_type" required>
+              <option value="">Select Staff Type</option>
+              <option value="doctor">Doctor</option>
+              <option value="nurse">Nurse</option>
+              <option value="staff">Support Staff</option>
+            </select>
+
+            <select id="move_staff_id" name="staff_id" required>
+              <option value="">Select Staff Member</option>
+              {% for dep in dept_data %}
+                {% if dep.doctors %}
+                  {% for d in dep.doctors %}
+                    <option data-type="doctor" data-dept="{{ dep.id }}" value="{{ d.id }}">Dr. {{ d.name }} — {{ dep.name }}</option>
+                  {% endfor %}
+                {% endif %}
+                {% if dep.nurses %}
+                  {% for n in dep.nurses %}
+                    <option data-type="nurse" data-dept="{{ dep.id }}" value="{{ n.id }}">{{ n.name }} — {{ dep.name }}</option>
+                  {% endfor %}
+                {% endif %}
+                {% if dep.staff %}
+                  {% for s in dep.staff %}
+                    <option data-type="staff" data-dept="{{ dep.id }}" value="{{ s.id }}">{{ s.name }} — {{ dep.name }}</option>
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            </select>
+
+            <select id="new_department_id" name="new_department_id" required>
+              <option value="">Select Target Department</option>
+              {% for dep in dept_data %}
+                <option value="{{ dep.id }}">{{ dep.name }}</option>
+              {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">Move Staff</button>
+          </form>
+          <p class="muted">Tip: choose staff type and member first; their current department will be hidden from the target list.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleFields(select) {
+      const form = select.closest('form');
+      const specialty = form.querySelector('input[name=\"specialty\"]');
+      const position = form.querySelector('input[name=\"position\"]');
+      if (specialty) specialty.style.display = (select.value === 'doctor') ? 'inline-block' : 'none';
+      if (position) position.style.display = (select.value === 'staff') ? 'inline-block' : 'none';
+    }
+
+    const typeSelect = document.getElementById('move_staff_type');
+    const staffSelect = document.getElementById('move_staff_id');
+    const deptSelect = document.getElementById('new_department_id');
+
+    function filterStaffOptions() {
+      const type = typeSelect.value;
+      for (const opt of staffSelect.options) {
+        const t = opt.getAttribute('data-type');
+        opt.style.display = (!t || t === type) ? '' : 'none';
+      }
+      staffSelect.value = '';
+    }
+
+    function filterDepartments() {
+      const selectedStaff = staffSelect.selectedOptions[0];
+      if (!selectedStaff) return;
+      const currentDept = selectedStaff.getAttribute('data-dept');
+      for (const opt of deptSelect.options) {
+        if (!opt.value) continue;
+        opt.style.display = (opt.value === currentDept) ? 'none' : '';
+      }
+      deptSelect.value = '';
+    }
+
+    typeSelect.addEventListener('change', filterStaffOptions);
+    staffSelect.addEventListener('change', filterDepartments);
+    document.addEventListener('DOMContentLoaded', filterStaffOptions);
+  </script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Patients - MediCare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+  <style>
+    /* === Page Header (Unified Style) === */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 24px 32px;
+    }
+
+    .page-header h2 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--gray-600);
+      margin-top: 4px;
+    }
+
+    /* === Card === */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--spacing-xl);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background-color: rgba(23, 162, 184, 0.15);
+      padding: var(--spacing-lg);
+      border-bottom: 2px solid var(--gray-100);
+    }
+
+    .card-header h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-teal);
+      margin: 0;
+    }
+
+    .card-body {
+      padding: var(--spacing-xl);
+    }
+
+    /* === Table === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    thead {
+      background-color: rgba(23, 162, 184, 0.25);
+    }
+
+    th {
+      padding: var(--spacing-md);
+      text-align: center;
+      font-size: 15px;
+      font-weight: 500; /* thinner look */
+      color: var(--gray-900);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 2px solid var(--gray-200);
+    }
+
+    td {
+      padding: var(--spacing-md);
+      text-align: center;
+      font-size: 15px;
+      color: var(--gray-800);
+      border-bottom: 1px solid var(--gray-100);
+      transition: background-color 0.2s ease;
+    }
+
+    tbody tr:hover td {
+      background-color: var(--gray-50);
+    }
+
+    /* === Buttons === */
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-view {
+      background: var(--primary-teal);
+      color: var(--white);
+    }
+
+    .btn-view:hover {
+      background: #009874;
+      transform: translateY(-2px);
+    }
+
+    .btn-remove {
+      background: var(--danger-red);
+      color: var(--white);
+    }
+
+    .btn-remove:hover {
+      background: #b71c1c;
+      transform: translateY(-2px);
+    }
+
+    .no-data {
+      text-align: center;
+      color: var(--gray-600);
+      font-style: italic;
+      padding: var(--spacing-md);
+    }
+
+    @media (max-width: 768px) {
+      .page-header { flex-direction: column; align-items: flex-start; padding: 20px; }
+      th, td { font-size: 13px; padding: 8px; }
+      .btn { padding: 6px 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('admin_dashboard') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare Admin</h1>
+            <p>Management Portal</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+          <span class="nav-icon">🏠</span><span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('manage_departments') }}" class="nav-item">
+          <span class="nav-icon">🏢</span><span>Departments</span>
+        </a>
+        <a href="{{ url_for('manage_patients') }}" class="nav-item active">
+          <span class="nav-icon">👥</span><span>Patients</span>
+        </a>
+        <a href="{{ url_for('manage_bills') }}" class="nav-item">
+          <span class="nav-icon">💳</span><span>Bills</span>
+        </a>
+        <a href="{{ url_for('manage_rooms') }}" class="nav-item">
+          <span class="nav-icon">🛏️</span><span>Rooms</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span><span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ username[0].upper() }}</div>
+          <div class="user-info">
+            <h3>{{ username }}</h3>
+            <p>Admin</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h2>Manage Patients</h2>
+          <p>View and manage all registered patient records</p>
+        </div>
+      </header>
+
+      <div class="card">
+        <div >
+          <h3>👥 Patient Records</h3>
+        </div>
+
+        <div class="card-body">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Patient Name</th>
+                <th>Gender</th>
+                <th>Blood Group</th>
+                <th>Username</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if patients %}
+                {% for p in patients %}
+                <tr>
+                  <td>{{ p.patient_id }}</td>
+                  <td>{{ p.first_name }} {{ p.last_name }}</td>
+                  <td>{{ p.gender }}</td>
+                  <td>{{ p.blood_group }}</td>
+                  <td>{{ p.username }}</td>
+                  <td>
+                    <a href="{{ url_for('view_patient', patient_id=p.patient_id) }}" class="btn btn-view">View</a>
+                    <form action="{{ url_for('remove_patient') }}" method="POST" style="display:inline;">
+                      <input type="hidden" name="patient_id" value="{{ p.patient_id }}">
+                      <button type="submit" class="btn btn-remove" onclick="return confirm('Are you sure you want to remove this patient?')">
+                        Remove
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr><td colspan="6" class="no-data">No patients found.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

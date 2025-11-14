@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Bills - MediCare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+  <style>
+    /* === Page Header (same as Departments) === */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 24px 32px;
+    }
+
+    .page-header h2 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--gray-600);
+      margin-top: 4px;
+    }
+
+    /* === Card === */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--spacing-xl);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background-color: rgba(23, 162, 184, 0.15);
+      padding: var(--spacing-lg);
+      border-bottom: 2px solid var(--gray-100);
+    }
+
+    .card-header h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-teal);
+      margin: 0;
+    }
+
+    .card-body {
+      padding: var(--spacing-xl);
+    }
+
+    /* === Table === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      background: var(--white);
+    }
+
+    thead {
+      background-color: rgba(23, 162, 184, 0.25);
+    }
+
+    th {
+      padding: var(--spacing-md);
+      text-align: center;
+      font-size: 15px;
+      font-weight: 500; /* thinner font like you requested */
+      color: var(--gray-900);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--gray-200);
+    }
+
+    td {
+      padding: var(--spacing-md);
+      text-align: center;
+      font-size: 15px;
+      color: var(--gray-800);
+      border-bottom: 1px solid var(--gray-100);
+      transition: background-color 0.2s ease;
+    }
+
+    tbody tr:hover td {
+      background-color: var(--gray-50);
+    }
+
+    /* === Badges === */
+    .badge {
+      display: inline-block;
+      min-width: 100px;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .badge-pending {
+      background: rgba(253, 203, 110, 0.2);
+      color: #e67e22;
+    }
+
+    .badge-paid {
+      background: rgba(0, 184, 148, 0.15);
+      color: var(--success-green);
+    }
+
+    .badge-cancelled {
+      background: rgba(214, 48, 49, 0.15);
+      color: var(--danger-red);
+    }
+
+    /* === Buttons === */
+    .btn-action {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      font-size: 14px;
+    }
+
+    .btn-edit {
+      background: var(--primary-teal);
+      color: var(--white);
+    }
+
+    .btn-edit:hover {
+      background: #009874;
+      transform: translateY(-2px);
+    }
+
+    .btn-save {
+      background: var(--success-green);
+      color: var(--white);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-save:hover {
+      background: #009874;
+      transform: translateY(-2px);
+    }
+
+    /* === Edit Form === */
+    .edit-form {
+      display: none;
+      background: var(--gray-100);
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .edit-form label {
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-right: var(--spacing-sm);
+    }
+
+    .edit-form input,
+    .edit-form select {
+      margin: 6px 4px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--gray-300);
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .edit-form input:focus,
+    .edit-form select:focus {
+      border-color: var(--primary-teal);
+      box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.1);
+      outline: none;
+    }
+
+    .no-data {
+      text-align: center;
+      color: var(--gray-600);
+      font-style: italic;
+      padding: var(--spacing-md);
+    }
+
+    @media (max-width: 768px) {
+      .page-header { flex-direction: column; align-items: flex-start; padding: 20px; }
+      th, td { font-size: 13px; padding: 8px; }
+      .btn-action, .btn-save { padding: 6px 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('admin_dashboard') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare Admin</h1>
+            <p>Management Portal</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+          <span class="nav-icon">🏠</span><span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('manage_departments') }}" class="nav-item">
+          <span class="nav-icon">🏢</span><span>Departments</span>
+        </a>
+        <a href="{{ url_for('manage_patients') }}" class="nav-item">
+          <span class="nav-icon">👥</span><span>Patients</span>
+        </a>
+        <a href="{{ url_for('manage_bills') }}" class="nav-item active">
+          <span class="nav-icon">💳</span><span>Bills</span>
+        </a>
+        <a href="{{ url_for('manage_rooms') }}" class="nav-item">
+          <span class="nav-icon">🛏️</span><span>Rooms</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span><span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ username[0].upper() }}</div>
+          <div class="user-info">
+            <h3>{{ username }}</h3>
+            <p>Admin</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h2>Manage Bills</h2>
+          <p>View, update, and track all hospital billing records</p>
+        </div>
+      </header>
+
+      <div class="card">
+        <div >
+          <h3>💳 Billing Overview</h3>
+        </div>
+
+        <div class="card-body">
+          <table>
+            <thead>
+              <tr>
+                <th>Bill ID</th>
+                <th>Patient Name</th>
+                <th>Total Amount</th>
+                <th>Payment Method</th>
+                <th>Bill Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% if bills %}
+                {% for bill in bills %}
+                <tr>
+                  <td>{{ bill.bill_id }}</td>
+                  <td>{{ bill.patient_name }}</td>
+                  <td>₹{{ "%.2f"|format(bill.total_amount) }}</td>
+                  <td>{{ bill.payment_method or 'N/A' }}</td>
+                  <td>{{ bill.bill_date or '—' }}</td>
+                  <td>
+                    {% if bill.status == 'Paid' %}
+                      <span class="badge badge-paid">Paid</span>
+                    {% elif bill.status == 'Cancelled' %}
+                      <span class="badge badge-cancelled">Cancelled</span>
+                    {% else %}
+                      <span class="badge badge-pending">Pending</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if bill.status == 'Pending' %}
+                      <button class="btn-action btn-edit" onclick="toggleEditForm('{{ bill.bill_id }}')">Edit</button>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                </tr>
+
+                <!-- Inline Edit Form -->
+                <tr id="edit-form-{{ bill.bill_id }}" class="edit-form">
+                  <td colspan="7">
+                    <form action="{{ url_for('update_bill') }}" method="post" onsubmit="return confirmEdit('{{ bill.bill_id | e }}')">
+                      <input type="hidden" name="bill_id" value="{{ bill.bill_id }}">
+                      
+                      <label>Total Amount:</label>
+                      <input type="number" name="total_amount" step="0.01" min="0" value="{{ bill.total_amount }}" required>
+                      
+                      <label>Payment Method:</label>
+                      <select name="payment_method" required>
+                        <option value="">Select</option>
+                        <option value="Cash" {% if bill.payment_method == 'Cash' %}selected{% endif %}>Cash</option>
+                        <option value="Card" {% if bill.payment_method == 'Card' %}selected{% endif %}>Card</option>
+                        <option value="Insurance" {% if bill.payment_method == 'Insurance' %}selected{% endif %}>Insurance</option>
+                        <option value="UPI" {% if bill.payment_method == 'UPI' %}selected{% endif %}>UPI</option>
+                      </select>
+
+                      <label>Status:</label>
+                      <select name="new_status" required>
+                        <option value="Pending" {% if bill.status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+
+                      <button type="submit" class="btn-save">Save Changes</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr><td colspan="7" class="no-data">No bills found.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleEditForm(id) {
+      const form = document.getElementById(`edit-form-${id}`);
+      form.style.display = form.style.display === "table-row" ? "none" : "table-row";
+    }
+
+    function confirmEdit(id) {
+      return confirm(`Are you sure you want to update Bill ID ${id}?`);
+    }
+  </script>
+</body>
+</html>

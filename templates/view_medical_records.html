@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Records - MediCare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare</h1>
+            <p>Hospital System</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('home') }}" class="nav-item">
+          <span class="nav-icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('create_appointment') }}" class="nav-item">
+          <span class="nav-icon">➕</span>
+          <span>Book Appointment</span>
+        </a>
+        <a href="{{ url_for('view_appointments') }}" class="nav-item">
+          <span class="nav-icon">📋</span>
+          <span>Appointment History</span>
+        </a>
+        <a href="{{ url_for('view_bills') }}" class="nav-item">
+          <span class="nav-icon">💳</span>
+          <span>Bills</span>
+        </a>
+        <a href="{{ url_for('view_medical_records') }}" class="nav-item active">
+          <span class="nav-icon">📄</span>
+          <span>Medical Records</span>
+        </a>
+        <a href="{{ url_for('view_profile') }}" class="nav-item">
+          <span class="nav-icon">👤</span>
+          <span>Profile</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ username[0].upper() }}</div>
+          <div class="user-info">
+            <h3>{{ username }}</h3>
+            <p>Patient</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header>
+        <div>
+          <h2>Medical Records</h2>
+          <p>Review your diagnostic history and treatments</p>
+        </div>
+      </header>
+
+      <!-- Medical Records Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Your Medical History</h3>
+        </div>
+
+        <div class="card-body">
+          {% if records %}
+          <table>
+            <thead style="background-color: rgba(23, 162, 184, 0.25);">
+              <tr>
+                <th>Date</th>
+                <th>Doctor</th>
+                <th>Diagnosis</th>
+                <th>Treatment</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for record in records %}
+              <tr>
+                <td>{{ record.record_date }}</td>
+                <td>{{ record.doctor_name if record.doctor_name else "N/A" }}</td>
+                <td>{{ record.diagnosis or "-" }}</td>
+                <td>{{ record.treatment or "-" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="no-data">No medical records found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

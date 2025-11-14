@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Details - MediCare Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+  <style>
+    /* === Page Header (same as Manage Departments) === */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .page-header h2 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .page-header p {
+      font-size: 15px;
+      color: var(--gray-600);
+      margin-top: 4px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary-teal);
+      border: 2px solid var(--primary-teal);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-teal);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    /* === Section Cards === */
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--spacing-xl);
+      margin-bottom: var(--spacing-xl);
+      transition: box-shadow var(--transition-base);
+    }
+
+    .section-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-card h3 {
+      color: var(--primary-teal);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: var(--spacing-md);
+      border-bottom: 2px solid var(--gray-100);
+      padding-bottom: var(--spacing-xs);
+    }
+
+    /* === Table === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--spacing-md);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    thead {
+      background-color: rgba(23, 162, 184, 0.25);
+    }
+
+    th {
+      color: var(--gray-900);
+      font-weight: 600;
+      padding: 14px 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 15px;
+      border-bottom: 2px solid var(--gray-200);
+    }
+
+    td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 15px;
+      background-color: var(--white);
+      transition: background-color 0.2s ease;
+    }
+
+    tbody tr:hover td {
+      background-color: var(--gray-50);
+    }
+
+    tr.editing:hover td {
+      background-color: transparent !important;
+    }
+
+    .update-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-sm);
+      align-items: center;
+    }
+
+    .update-form input {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-300);
+      background-color: var(--gray-50);
+      pointer-events: none;
+    }
+
+    .update-form.editable input {
+      pointer-events: auto;
+      border-color: var(--gray-300);
+      box-shadow: none;
+      background-color: transparent;
+    }
+
+    .update-form.editable input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.25);
+    }
+
+    .billing-summary {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      margin-left: auto;
+    }
+
+    .billing-summary.paid {
+      background-color: #c8e6c9;
+      color: #2e7d32;
+    }
+
+    .billing-summary.pending {
+      background-color: #ffe0e0;
+      color: #c0392b;
+    }
+
+    .total-bill {
+      display: inline-block;
+      background-color: var(--gray-100);
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      margin-top: var(--spacing-sm);
+    }
+
+    .no-data {
+      color: var(--gray-600);
+      font-style: italic;
+    }
+
+    .patient-header {
+      text-align: center;
+      color: var(--gray-900);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .patient-header h1 {
+      font-size: 28px;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .patient-header p {
+      color: var(--gray-600);
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('admin_dashboard') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare Admin</h1>
+            <p>Management Portal</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+          <span class="nav-icon">🏠</span><span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('manage_departments') }}" class="nav-item">
+          <span class="nav-icon">🏢</span><span>Departments</span>
+        </a>
+        <a href="{{ url_for('manage_patients') }}" class="nav-item active">
+          <span class="nav-icon">👥</span><span>Patients</span>
+        </a>
+        
+        <a href="{{ url_for('manage_bills') }}" class="nav-item">
+          <span class="nav-icon">💳</span><span>Bills</span>
+        </a>
+        <a href="{{ url_for('manage_rooms') }}" class="nav-item">
+          <span class="nav-icon">🛏️</span><span>Rooms</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span><span>Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h2>Patient Details</h2>
+          <p>Comprehensive view of patient profile, records, and billing</p>
+        </div>
+      </header>
+
+      <div class="patient-header">
+        <h1>{{ patient.first_name }} {{ patient.last_name }}</h1>
+        <p>Username: {{ patient.username }}</p>
+      </div>
+
+      <!-- Personal Info -->
+      <div class="section-card">
+        <h3>👤 Personal Information</h3>
+        <p><strong>Gender:</strong> {{ patient.gender }}</p>
+        <p><strong>Date of Birth:</strong> {{ patient.dob }}</p>
+        <p><strong>Blood Group:</strong> {{ patient.blood_group }}</p>
+        <p><strong>Registration Date:</strong> {{ patient.registration_date }}</p>
+      </div>
+
+      <!-- Emergency Contacts -->
+      <div class="section-card">
+        <h3>📞 Emergency Contacts</h3>
+        {% if emergency_contacts %}
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Relationship</th><th>Phone</th></tr>
+            </thead>
+            <tbody>
+              {% for c in emergency_contacts %}
+              <tr>
+                <td>{{ c.contact_name }}</td>
+                <td>{{ c.relationship }}</td>
+                <td>{{ c.phone_number }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="no-data">No emergency contacts found.</p>
+        {% endif %}
+      </div>
+
+      <!-- Medical Records -->
+      <div class="section-card">
+        <h3>🩺 Medical Records</h3>
+        {% if medical_records %}
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Doctor</th><th>Diagnosis / Treatment</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {% for r in medical_records %}
+              <tr id="row-{{ r.record_id }}">
+                <td>{{ r.record_date }}</td>
+                <td>{{ r.doctor_name }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('update_medical_record') }}" class="update-form" id="form-{{ r.record_id }}">
+                    <input type="hidden" name="record_id" value="{{ r.record_id }}">
+                    <input type="text" name="diagnosis" value="{{ r.diagnosis }}" readonly>
+                    <input type="text" name="treatment" value="{{ r.treatment }}" readonly>
+                  </form>
+                </td>
+                <td class="btn-group">
+                  <button class="btn btn-primary" onclick="enableEdit('{{ r.record_id }}')">Edit</button>
+                  <button class="btn btn-success" id="update-{{ r.record_id }}" style="display:none;" onclick="confirmUpdate(event, '{{ r.record_id }}')">Update</button>
+                  <button class="btn btn-danger" id="cancel-{{ r.record_id }}" style="display:none;" onclick="cancelEdit('{{ r.record_id }}')">Cancel</button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="no-data">No medical records found yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Appointments -->
+      <div class="section-card">
+        <h3>📅 Appointments</h3>
+        {% if appointments %}
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Time</th><th>Doctor</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for a in appointments %}
+              <tr>
+                <td>{{ a.appointment_date }}</td>
+                <td>{{ a.appointment_time }}</td>
+                <td>{{ a.doctor_name }}</td>
+                <td>{{ a.status }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="no-data">No completed or cancelled appointments.</p>
+        {% endif %}
+      </div>
+
+      <!-- Billing -->
+      <div class="section-card">
+        <h3>💰 Billing Details</h3>
+        <div class="billing-summary-container">
+          <div class="billing-summary {% if total_pending == 0 %}paid{% else %}pending{% endif %}">
+            {% if total_pending == 0 %}
+              ✅ All bills cleared
+            {% else %}
+              💰 Pending: ₹{{ total_pending }}
+            {% endif %}
+          </div>
+          <div class="total-bill">Total Bill: ₹{{ total_bill }}</div>
+        </div>
+
+        {% if bills %}
+          <table>
+            <thead>
+              <tr><th>Bill ID</th><th>Date</th><th>Total</th><th>Payment Method</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for b in bills %}
+              <tr>
+                <td>{{ b.bill_id }}</td>
+                <td>{{ b.bill_date }}</td>
+                <td>₹{{ b.total_amount }}</td>
+                <td>{{ b.payment_method }}</td>
+                <td>{{ b.status }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="no-data">No bills found for this patient.</p>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function enableEdit(id) {
+      const form = document.getElementById(`form-${id}`);
+      const row = document.getElementById(`row-${id}`);
+      form.classList.add("editable");
+      row.classList.add("editing");
+
+      form.querySelectorAll("input[type='text']").forEach(inp => inp.removeAttribute("readonly"));
+      document.getElementById(`update-${id}`).style.display = "inline-block";
+      document.getElementById(`cancel-${id}`).style.display = "inline-block";
+      row.querySelector(".btn-primary").style.display = "none";
+    }
+
+    function cancelEdit(id) {
+      const form = document.getElementById(`form-${id}`);
+      const row = document.getElementById(`row-${id}`);
+      form.querySelectorAll("input[type='text']").forEach(inp => {
+        inp.value = inp.defaultValue;
+        inp.setAttribute("readonly", true);
+      });
+      form.classList.remove("editable");
+      row.classList.remove("editing");
+
+      document.getElementById(`update-${id}`).style.display = "none";
+      document.getElementById(`cancel-${id}`).style.display = "none";
+      row.querySelector(".btn-primary").style.display = "inline-block";
+    }
+
+    function confirmUpdate(event, id) {
+      event.preventDefault();
+      if (confirm("Are you sure you want to update this medical record?")) {
+        document.getElementById(`form-${id}`).submit();
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bills - MediCare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare</h1>
+            <p>Hospital System</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('home') }}" class="nav-item">
+          <span class="nav-icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('create_appointment') }}" class="nav-item">
+          <span class="nav-icon">➕</span>
+          <span>Book Appointment</span>
+        </a>
+        <a href="{{ url_for('view_appointments') }}" class="nav-item">
+          <span class="nav-icon">📋</span>
+          <span>Appointment History</span>
+        </a>
+        <a href="{{ url_for('view_bills') }}" class="nav-item active">
+          <span class="nav-icon">💳</span>
+          <span>Bills</span>
+        </a>
+        <a href="{{ url_for('view_medical_records') }}" class="nav-item">
+          <span class="nav-icon">📄</span>
+          <span>Medical Records</span>
+        </a>
+        <a href="{{ url_for('view_profile') }}" class="nav-item">
+          <span class="nav-icon">👤</span>
+          <span>Profile</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span>
+          <span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ username[0].upper() }}</div>
+          <div class="user-info">
+            <h3>{{ username }}</h3>
+            <p>Patient</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header>
+        <div>
+          <h2>Billing Details</h2>
+          <p>Review your payment history and billing records</p>
+        </div>
+      </header>
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Billing Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Your Payment History</h3>
+        </div>
+
+        <div class="card-body">
+          {% if bills %}
+          <table>
+            <thead style="background-color: rgba(23, 162, 184, 0.25);">
+              <tr>
+                <th>Bill ID</th>
+                <th>Total (₹)</th>
+                <th>Payment Method</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for bill in bills %}
+              <tr>
+                <td>{{ bill.bill_id }}</td>
+                <td>{{ "%.2f"|format(bill.total_amount) }}</td>
+                <td>{{ bill.payment_method or '-' }}</td>
+                <td>{{ bill.bill_date }}</td>
+                <td>
+                  {% if bill.status == 'Paid' %}
+                    <span class="badge badge-success">Paid</span>
+                  {% elif bill.status == 'Pending' %}
+                    <span class="badge badge-warning">Pending</span>
+                  {% elif bill.status == 'Cancelled' %}
+                    <span class="badge badge-danger">Cancelled</span>
+                  {% else %}
+                    <span class="badge badge-info">{{ bill.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="no-data">No bills found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

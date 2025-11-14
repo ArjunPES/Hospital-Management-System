@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Manage Rooms - MediCare Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified-styles.css') }}">
+  <style>
+    /* === Header === */
+    header {
+      
+      color: var(--white);
+      padding: 24px 32px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--spacing-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h2 {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    /* === Layout === */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--spacing-xl);
+    }
+
+    @media (max-width: 900px) {
+      .rooms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === Room Cards === */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--spacing-lg);
+      transition: box-shadow var(--transition-base);
+    }
+
+    .room-card {
+      background: var(--gray-50);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--gray-200);
+      transition: all 0.2s ease;
+    }
+
+    .room-card:hover {
+      transform: scale(1.01);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .room-info h4 {
+      margin: 0;
+      color: var(--primary-teal);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .meta {
+      color: var(--gray-600);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* === Room Actions === */
+    .room-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px; /* 👈 spacing between status, edit, remove */
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px; /* space between edit and remove buttons */
+    }
+
+    /* === Badges === */
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-available {
+      background: rgba(0, 184, 148, 0.1);
+      color: var(--success-green);
+      border: 1px solid var(--success-green);
+    }
+
+    .badge-occupied {
+      background: rgba(255, 159, 67, 0.1);
+      color: #e67e22;
+      border: 1px solid #e67e22;
+    }
+
+    /* === Buttons === */
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.25s ease;
+    }
+
+    .btn-edit {
+      background: var(--primary-teal);
+      color: var(--white);
+    }
+
+    .btn-edit:hover {
+      background: #009874;
+      transform: translateY(-2px);
+    }
+
+    .btn-remove {
+      background: var(--danger-red);
+      color: var(--white);
+    }
+
+    .btn-remove:hover {
+      background: #b71c1c;
+      transform: translateY(-2px);
+    }
+
+    .btn-add {
+      background: var(--success-green);
+      color: var(--white);
+      width: 100%;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      margin-top: var(--spacing-md);
+    }
+
+    .btn-add:hover {
+      background: #019267;
+      transform: translateY(-2px);
+    }
+
+    /* === Edit Form === */
+    .edit-row {
+      display: none;
+      background: var(--gray-50);
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-200);
+      margin-bottom: var(--spacing-md);
+    }
+
+    .edit-row input,
+    .edit-row select {
+      padding: 8px;
+      margin: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-300);
+      font-family: inherit;
+    }
+
+    .edit-row input:focus,
+    .edit-row select:focus {
+      border-color: var(--primary-teal);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.1);
+    }
+
+    /* === Add Room Section Card === */
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: var(--spacing-xl);
+    }
+
+    .section-card h3 {
+      color: var(--primary-teal);
+      font-size: 20px;
+      margin-bottom: var(--spacing-md);
+      border-bottom: 2px solid var(--gray-100);
+      padding-bottom: var(--spacing-xs);
+    }
+
+    .section-card label {
+      font-weight: 600;
+      color: var(--gray-800);
+      font-size: 14px;
+      margin-top: var(--spacing-sm);
+      display: block;
+    }
+
+    .section-card input,
+    .section-card select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-300);
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('admin_dashboard') }}" class="logo">
+          <div class="logo-icon"><span>⚕️</span></div>
+          <div class="logo-text">
+            <h1>MediCare Admin</h1>
+            <p>Management Portal</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+          <span class="nav-icon">🏠</span><span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('manage_departments') }}" class="nav-item">
+          <span class="nav-icon">🏢</span><span>Departments</span>
+        </a>
+        <a href="{{ url_for('manage_patients') }}" class="nav-item">
+          <span class="nav-icon">👥</span><span>Patients</span>
+        </a>
+        <a href="{{ url_for('manage_bills') }}" class="nav-item">
+          <span class="nav-icon">💳</span><span>Bills</span>
+        </a>
+        <a href="{{ url_for('manage_rooms') }}" class="nav-item active">
+          <span class="nav-icon">🛏️</span><span>Rooms</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto;">
+          <span class="nav-icon">🚪</span><span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">{{ username[0].upper() }}</div>
+          <div class="user-info">
+            <h3>{{ username }}</h3>
+            <p>Admin</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header>
+        <div>
+          <h2>Manage Rooms</h2>
+          <p>Monitor, add, and update hospital room information</p>
+        </div>
+      </header>
+
+      <div class="rooms-grid">
+        <!-- Room List -->
+        <div class="card">
+          <h3>🏥 Rooms Overview</h3>
+          {% for room in rooms %}
+            <div class="room-card" id="room-{{ room['room_id'] }}">
+              <div class="room-info">
+                <h4>Room {{ room['room_number'] or ('#' ~ room['room_id']) }}</h4>
+                <div class="meta">
+                  Dept: {{ room['department_name'] or '—' }} · Beds: {{ room['bed_count'] or '—' }} · Type: {{ room['room_type'] or '—' }}
+                </div>
+              </div>
+              <div class="room-actions">
+                {% if room['room_status'] == 'Available' %}
+                  <span class="badge badge-available">Available</span>
+                {% else %}
+                  <span class="badge badge-occupied">Occupied</span>
+                {% endif %}
+                <div class="actions">
+                  <button class="btn btn-edit" onclick="toggleEdit('{{ room.room_id }}')">✏️ Edit</button>
+                  <form action="{{ url_for('remove_room') }}" method="post" onsubmit="return confirm('Remove this room?');">
+                    <input type="hidden" name="room_id" value="{{ room['room_id'] }}">
+                    <button class="btn btn-remove" type="submit">🗑 Remove</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div id="edit-{{ room['room_id'] }}" class="edit-row">
+              <form action="{{ url_for('update_room') }}" method="post" style="display:flex; flex-wrap:wrap; align-items:center;">
+                <input type="hidden" name="room_id" value="{{ room['room_id'] }}">
+                <input name="room_number" placeholder="Room #" value="{{ room['room_number'] }}" required />
+                <input name="bed_count" type="number" min="1" placeholder="Beds" value="{{ room['bed_count'] }}" style="width:90px;" />
+                <input name="room_type" placeholder="Type (ICU/General/Private)" value="{{ room['room_type'] }}" style="min-width:160px;" />
+                <select name="room_status">
+                  <option value="Available" {% if room['room_status']=='Available' %}selected{% endif %}>Available</option>
+                  <option value="Occupied" {% if room['room_status']=='Occupied' %}selected{% endif %}>Occupied</option>
+                </select>
+                <select name="department_id">
+                  <option value="">-- Department --</option>
+                  {% for d in departments %}
+                    <option value="{{ d['department_id'] }}" {% if d['department_id'] == room['department_id'] %}selected{% endif %}>{{ d['department_name'] }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-edit" style="margin-left:8px;">Save</button>
+              </form>
+            </div>
+          {% else %}
+            <p class="no-data">No rooms found.</p>
+          {% endfor %}
+        </div>
+
+        <!-- Add Room Section -->
+        <div class="section-card">
+          <h3>➕ Add New Room</h3>
+          <form action="{{ url_for('add_room') }}" method="post">
+            <label>Room Number</label>
+            <input name="room_number" placeholder="e.g. 301A" required />
+
+            <label>Bed Count</label>
+            <input name="bed_count" type="number" min="1" placeholder="e.g. 2" />
+
+            <label>Room Type</label>
+            <select name="room_type">
+              <option value="">Select type</option>
+              <option>General</option>
+              <option>Private</option>
+              <option>ICU</option>
+            </select>
+
+            <label>Room Status</label>
+            <select name="room_status">
+              <option value="Available">Available</option>
+              <option value="Occupied">Occupied</option>
+            </select>
+
+            <label>Department</label>
+            <select name="department_id">
+              <option value="">-- None / Unassigned --</option>
+              {% for d in departments %}
+                <option value="{{ d['department_id'] }}">{{ d['department_name'] }}</option>
+              {% endfor %}
+            </select>
+
+            <button type="submit" class="btn-add">Add Room</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleEdit(id) {
+      const el = document.getElementById('edit-' + id);
+      el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+      if (el.style.display === 'block') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  </script>
+</body>
+</html>
